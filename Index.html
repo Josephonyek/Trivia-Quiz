@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fun Quiz App</title>
+  <style>
+    :root {
+      --primary: #4a6cf7;
+      --correct: #28a745;
+      --wrong: #dc3545;
+      --light: #f8f9fa;
+    }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+    }
+    .quiz-container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      width: 90%;
+      max-width: 600px;
+      overflow: hidden;
+    }
+    .header {
+      background: var(--primary);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    .header h1 { margin: 0; font-size: 2rem; }
+    .score {
+      font-size: 1.1rem;
+      margin-top: 8px;
+    }
+    .content {
+      padding: 30px;
+    }
+    .question {
+      font-size: 1.4rem;
+      margin-bottom: 25px;
+      line-height: 1.4;
+    }
+    .options {
+      display: grid;
+      gap: 15px;
+    }
+    .option {
+      padding: 15px 20px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: #fafafa;
+    }
+    .option:hover {
+      border-color: var(--primary);
+      background: #f0f4ff;
+    }
+    .option.correct {
+      background: #d4edda;
+      border-color: var(--correct);
+      color: var(--correct);
+    }
+    .option.wrong {
+      background: #f8d7da;
+      border-color: var(--wrong);
+      color: var(--wrong);
+    }
+    .btn {
+      margin-top: 30px;
+      padding: 12px 30px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      background: var(--primary);
+      color: white;
+      width: 100%;
+      transition: 0.3s;
+    }
+    .btn:hover { background: #3552cc; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result {
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 1.5rem;
+    }
+    .result h2 { color: var(--primary); }
+    .hide { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <div class="header">
+    <h1>Chemistry Quiz</h1>
+    <div class="score">Question <span id="current">1</span> of <span id="total">12</span> | Score: <span id="score">0</span></div>
+  </div>
+
+  <div class="content">
+    <!-- Start Screen -->
+    <div id="start-screen">
+      <h2 style="text-align:center; color:#555;">Welcome to the Quiz!</h2>
+      <p style="text-align:center;">10 questions • Multiple choice • Instant feedback</p>
+      <button class="btn" onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="hide">
+      <div class="question" id="question-text"></div>
+      <div class="options" id="options"></div>
+      <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>Next Question</button>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="result hide">
+      <h2>Quiz Complete! 🎉</h2>
+      <p>You scored <strong id="final-score"></strong> out of 10</p>
+      <button class="btn" onclick="restartQuiz()">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      question: "The element with the electronic configuration 1s² 2s² 2p⁶ 3s² 3p¹ belongs to Group",
+      options: ["1", "2", "13", "15"],
+      answer: 2
+    },
+    {
+      question: "Which of the following properties increases down Group VII (halogens)?",
+      options: ["Electronegtivity", "Atomic radius", "Electron affinity", "ionization energy"],
+      answer: 1
+    },
+    {
+      question: "The type of bond formed when two atoms share electrons equally is?",
+      options: ["ionic", "covalent ", "dative ", "metallic"],
+      answer: 1
+    },
+    {
+      question: "In which of the following compounds is hydrogen bonding present?",
+      options: ["NaCl", "CH₄", "CCl₄", "NH₃", "cl"],
+      answer:3
+    },
+    {
+      question: "The gas law that relates volume and temperature at constant pressure is?",
+      options: ["boyles law", "charles law", "dalton law", "dative law"],
+      answer: 1
+    },
+    {
+      question: "200 cm³ of a gas at 27°C is heated to 87°C at constant pressure. What is the new volume?",
+      options: ["220", "240", "360", "180"],
+      answer: 1
+    },
+    {
+      question: "Which of the following is an exothermic process?",
+      options: ["melting f ice", "dissolutin f naoh", "sublimation if iodine  ", "evaorationtion of water"],
+      answer: 1
+    },
+    {
+      question: "The heat change when one mole of a compound is formed from its elements in their standard states is called",
+      options: ["Heat of combustion", "Heat of neutralization", "heat formation", " Heat of solution"],
+      answer: 2
+    },
+    {
+      question: "According to Hess’s law, the enthalpy change for a reaction",
+      options: ["Depends on the path taken", ". Is always zero", "Depends only on temperature", "Is independent of the path taken "],
+      answer: 2
+    },
+    {
+      question: "Which of the following is a weak acid?",
+      options: ["HCl","Hno3" , "CH₃COOH"],
+      answer: 3
+    },
+        {
+      question: "In redox reactions, the substance that gains electrons is",
+      options: ["ocidized","reduced" , "An oxidizing agent" , "A reducing agent"],
+      answer: 1
+    },
+        {
+      question: "The oxidizing agent in the reaction 2Fe²⁺ + Cl₂ → 2Fe³⁺ + 2Cl⁻ is",
+      options: ["   Fe²⁺","  . Fe³⁺" , "Cl₂ *" , "Cl⁻"],
+      answer: 2
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+  let selectedOption = null;
+
+  function startQuiz() {
+    document.getElementById("start-screen").classList.add("hide");
+    document.getElementById("quiz-screen").classList.remove("hide");
+    showQuestion();
+  }
+
+  function showQuestion() {
+    const q = questions[currentQuestion];
+    document.getElementById("question-text").textContent = q.question;
+    document.getElementById("current").textContent = currentQuestion + 1;
+    document.getElementById("score").textContent = score;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+      const div = document.createElement("div");
+      div.className = "option";
+      div.textContent = option;
+      div.onclick = () => selectOption(index, div);
+      optionsDiv.appendChild(div);
+    });
+
+    document.getElementById("next-btn").disabled = true;
+    selectedOption = null;
+    // Reset any previous styling
+    document.querySelectorAll(".option").forEach(opt => {
+      opt.classList.remove("correct", "wrong");
+    });
+  }
+
+  function selectOption(index, element) {
+    if (selectedOption !== null) return; // Prevent changing answer
+
+    selectedOption = index;
+    const correct = questions[currentQuestion].answer;
+
+    // Show correct/wrong
+    document.querySelectorAll(".option").forEach((opt, i) => {
+      if (i === correct) opt.classList.add("correct");
+      else if (i === index && index !== correct) opt.classList.add("wrong");
+    });
+
+    if (index === correct) {
+      score++;
+      document.getElementById("score").textContent = score;
+    }
+
+    document.getElementById("next-btn").disabled = false;
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("quiz-screen").classList.add("hide");
+    document.getElementById("result-screen").classList.remove("hide");
+    document.getElementById("final-score").textContent = score + "/" + questions.length;
+  }
+
+  function restartQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    document.getElementById("result-screen").classList.add("hide");
+    document.getElementById("start-screen").classList.remove("hide");
+  }
+</script>
+
+</body>
+</html>
